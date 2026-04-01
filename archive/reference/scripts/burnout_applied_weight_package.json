@@ -1,0 +1,11 @@
+{
+  "note": "Единственный узкий пакет BURNOUT (март 2026): только веса, без 43–46, без classifier, без текстов. Доп. targeted pass (каузальная атрибуция): archive/reference/docs/audits/BURNOUT_CAUSAL_WEIGHT_PASS.md — 24:B, 37:D, 41:C.",
+  "patches": [
+    {"scene_id": 6, "option": "A", "delta": {"ADP": -1}},
+    {"scene_id": 41, "option": "C", "delta": {"PAT": -1}},
+    {"scene_id": 38, "option": "D", "delta": {"PAT": -1}},
+    {"scene_id": 24, "option": "B", "delta": {"ADP": -1}},
+    {"scene_id": 37, "option": "D", "delta": {"PAT": -1, "IMP": 1}},
+    {"scene_id": 35, "option": "D", "delta": {"PAT": -1}}
+  ]
+}

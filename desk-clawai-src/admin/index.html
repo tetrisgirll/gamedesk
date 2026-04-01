@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="desk-shell" content="admin" />
+    <title>Desk Admin</title>
+    <base href="/admin/" />
+    <link rel="canonical" href="/admin/index.html" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.04);
+        --border: rgba(255, 255, 255, 0.10);
+        --muted: rgba(255, 255, 255, 0.65);
+        --text: rgba(255, 255, 255, 0.92);
+        --accent: #40c9ff;
+        --good: #22c55e;
+        --bad: #ef4444;
+      }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        background: radial-gradient(1200px 600px at 50% 0%, rgba(64, 201, 255, 0.12), transparent 60%), var(--bg);
+        color: var(--text);
+      }
+      .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+      .top { display: flex; gap: 16px; align-items: baseline; justify-content: space-between; }
+      h1 { margin: 0; font-size: 20px; letter-spacing: 0.06em; }
+      .muted { color: var(--muted); font-size: 12px; }
+      .row { margin-top: 16px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        overflow: hidden;
+      }
+      .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+      .btn {
+        background: rgba(64, 201, 255, 0.12);
+        border: 1px solid rgba(64, 201, 255, 0.28);
+        color: var(--text);
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .btn:hover { border-color: rgba(64, 201, 255, 0.5); }
+      .list { display: grid; gap: 8px; }
+      .item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.02);
+      }
+      .itemActions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .btnDanger {
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.35);
+      }
+      .btnDanger:hover {
+        border-color: rgba(239, 68, 68, 0.55);
+      }
+      .playerText {
+        font-size: 13px;
+        line-height: 1.3;
+        color: rgba(255,255,255,0.9);
+      }
+      .id { font-size: 14px; }
+      .meta { font-size: 12px; color: var(--muted); }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 12px;
+        line-height: 1.35;
+        color: rgba(255,255,255,0.85);
+      }
+      .logs { max-height: 65vh; overflow: auto; }
+      .logs {
+        max-height: 65vh;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 4px 6px 4px 0;
+      }
+      .moveCard {
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015)),
+          rgba(255,255,255,0.015);
+        border: 1px solid rgba(64, 201, 255, 0.16);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 12px 34px rgba(0,0,0,0.24);
+      }
+      .moveCard:hover {
+        border-color: rgba(64, 201, 255, 0.32);
+      }
+      .moveMeta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        align-items: baseline;
+        justify-content: flex-start;
+        margin-bottom: 12px;
+      }
+      .tag { color: var(--accent); }
+      .moveNo {
+        color: rgba(255,255,255,0.92);
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.03);
+      }
+      .sceneLine {
+        font-size: 15px;
+        line-height: 1.45;
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.08);
+        background: rgba(255,255,255,0.02);
+      }
+      .sceneTitle {
+        color: rgba(255,255,255,0.95);
+        font-weight: 700;
+      }
+      .sceneDesc {
+        color: rgba(255,255,255,0.72);
+      }
+      .choiceBlock {
+        border-radius: 12px;
+        background: rgba(64, 201, 255, 0.10);
+        border: 1px solid rgba(64, 201, 255, 0.24);
+        padding: 12px 14px;
+      }
+      .choiceLine {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+        align-items: baseline;
+        margin-bottom: 4px;
+      }
+      .choiceLabel { font-size: 12px; color: var(--muted); }
+      .choiceText {
+        font-size: 14px;
+        line-height: 1.45;
+        color: rgba(255,255,255,0.94);
+      }
+      .commentBlock {
+        margin-top: 8px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: rgba(255,255,255,0.86);
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px dashed rgba(255,255,255,0.18);
+        background: rgba(255,255,255,0.02);
+      }
+      .logline { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+      .err { color: var(--bad); }
+      .ok { color: var(--good); }
+
+      .finalCard {
+        margin-top: 16px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      }
+      .finalHeader {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .finalName {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .finalMeta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .groupBadge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.03em;
+        border: 1px solid transparent;
+      }
+      .group-green {
+        color: #86efac;
+        background: rgba(34, 197, 94, 0.14);
+        border-color: rgba(34, 197, 94, 0.35);
+      }
+      .group-orange {
+        color: #fdba74;
+        background: rgba(251, 146, 60, 0.14);
+        border-color: rgba(251, 146, 60, 0.35);
+      }
+      .group-red {
+        color: #fca5a5;
+        background: rgba(239, 68, 68, 0.14);
+        border-color: rgba(239, 68, 68, 0.35);
+      }
+      .finalGrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .finalSection {
+        border-radius: 14px;
+        background: rgba(64, 201, 255, 0.06);
+        border: 1px solid rgba(64, 201, 255, 0.14);
+        padding: 12px;
+      }
+      .finalSectionTitle {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      .finalText {
+        white-space: pre-wrap;
+        line-height: 1.35;
+        color: rgba(255,255,255,0.9);
+        font-size: 13px;
+      }
+      .traitList {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .traitRow {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.06);
+      }
+      .traitName { color: rgba(255,255,255,0.78); font-size: 13px; }
+      .traitVal { color: var(--accent); font-size: 13px; font-weight: 650; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <h1>Desk Admin</h1>
+        <div class="muted">
+          <span id="status">loading…</span>
+          <span id="listControls">
+            • <button class="btn" id="refresh">refresh</button>
+          </span>
+        </div>
+      </div>
+
+      <div id="listView">
+        <div class="card">
+          <h2>Players</h2>
+          <div class="list" id="players"></div>
+        </div>
+      </div>
+
+      <div id="detailView" style="display:none">
+        <div class="card">
+          <h2>Logs</h2>
+          <div class="muted" id="active">—</div>
+          <div style="margin: 8px 0 12px; display:flex; gap: 10px; align-items:center;">
+            <button class="btn" id="backToList">Back</button>
+            <span class="meta" id="detailHint"></span>
+          </div>
+          <div class="logs" id="logs"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const statusEl = $("#status");
+      const playersEl = $("#players");
+      const logsEl = $("#logs");
+      const activeEl = $("#active");
+      const refreshBtn = $("#refresh");
+      const listControlsEl = $("#listControls");
+      const listViewEl = $("#listView");
+      const detailViewEl = $("#detailView");
+      const backBtn = $("#backToList");
+      const detailHintEl = $("#detailHint");
+
+      const urlId = new URLSearchParams(location.search).get("id");
+
+      const fmtTs = (ts) => {
+        try { return new Date(ts * 1000).toLocaleString(); } catch { return String(ts); }
+      };
+
+      const setStatus = (text, cls) => {
+        statusEl.className = cls || "";
+        statusEl.textContent = text;
+      };
+
+      async function api(path) {
+        const r = await fetch(path, { headers: { "Accept": "application/json" } });
+        if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+        return r.json();
+      }
+
+      async function apiPost(path, body) {
+        const r = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(body || {})
+        });
+        if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+        return r.json();
+      }
+
+      async function loadPlayers() {
+        const data = await api("/api/admin/ids");
+        playersEl.innerHTML = "";
+        for (const it of data.items || []) {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="playerText">${it.id} • ${fmtTs(it.createdAt)} • ${it.eventCount}</div>
+            <div class="itemActions">
+              <button class="btn">Open</button>
+              <button class="btn btnDanger">Delete</button>
+            </div>
+          `;
+          const [openBtn, delBtn] = div.querySelectorAll("button");
+          openBtn.addEventListener("click", () => {
+            location.search = `?id=${encodeURIComponent(it.id)}`;
+          });
+          delBtn.addEventListener("click", async () => {
+            const ok = window.confirm(`Удалить ID "${it.id}" и все его ходы?`);
+            if (!ok) return;
+            try {
+              await apiPost("/api/admin/delete", { id: it.id });
+              await loadPlayers();
+            } catch (e) {
+              alert(`Не удалось удалить ID: ${String(e)}`);
+            }
+          });
+          playersEl.appendChild(div);
+        }
+      }
+
+      async function loadLogs(id) {
+        activeEl.textContent = `ID: ${id}`;
+        logsEl.innerHTML = "";
+        const data = await api(`/api/admin/logs?id=${encodeURIComponent(id)}`);
+        // Show only valid scene moves (resolved scene + selected option).
+        const items = (data.items || []).filter((it) => {
+          if (!it || it.type !== "click") return false;
+          const r = it.payload && it.payload.resolved;
+          if (!r) return false;
+          if (!r.sceneId || !r.sceneTitle) return false;
+          if (!r.optionKey || !r.optionTextShort) return false;
+          return true;
+        });
+        detailHintEl.textContent = items.length ? `moves: ${items.length}` : "No moves recorded yet";
+
+        // Render final archetype card first (analytics on top).
+        if (data && data.final && data.final.archetype) {
+          /** Канон как в propdesk_engine_final + отчёт (код → публичное имя) */
+          const TRAIT_REPORT_ORDER = [
+            "RSK", "SYS", "DPT", "LVG", "PAT", "IMP", "INT", "NAV", "ADP", "INN", "CTRL", "RES",
+          ];
+          const TRAIT_PUBLIC_NAME = {
+            RSK: "Аппетит к риску",
+            SYS: "Системность",
+            DPT: "Глубина",
+            LVG: "Рычаг команды",
+            PAT: "Стратегическое терпение",
+            IMP: "Амбиции и влияние",
+            INT: "Принципиальность",
+            NAV: "Социальная навигация",
+            ADP: "Адаптивность",
+            INN: "Драйв инноваций",
+            CTRL: "Потребность в контроле",
+            RES: "Устойчивость под давлением",
+          };
+
+          const f = data.final;
+          const a = f.archetype;
+          const hr = f.hr || {};
+          const conf = typeof f.confidence === "number" ? Math.max(0, f.confidence) : 0;
+
+          const finalCard = document.createElement("div");
+          finalCard.className = "finalCard";
+
+          const header = document.createElement("div");
+          header.className = "finalHeader";
+          const name = document.createElement("div");
+          name.className = "finalName";
+          name.textContent = a.publicName || "Финальный архетип";
+
+          const meta = document.createElement("div");
+          meta.className = "finalMeta";
+          const confidencePct = Math.round(conf * 100);
+          const group = hr.group || "—";
+          const colorClass = hr.groupColor ? `group-${hr.groupColor}` : "";
+          meta.innerHTML = `<span class="groupBadge ${colorClass}">${group}</span> • Уверенность: ${confidencePct}%`;
+
+          header.appendChild(name);
+          header.appendChild(meta);
+          finalCard.appendChild(header);
+
+          const grid = document.createElement("div");
+          grid.className = "finalGrid";
+
+          const sec1 = document.createElement("div");
+          sec1.className = "finalSection";
+          const t1 = document.createElement("div");
+          t1.className = "finalSectionTitle";
+          t1.textContent = "Суперсила";
+          const b1 = document.createElement("div");
+          b1.className = "finalText";
+          b1.textContent = a.superpower || "";
+          sec1.appendChild(t1);
+          sec1.appendChild(b1);
+
+          const sec2 = document.createElement("div");
+          sec2.className = "finalSection";
+          const t2 = document.createElement("div");
+          t2.className = "finalSectionTitle";
+          t2.textContent = "Слабость";
+          const b2 = document.createElement("div");
+          b2.className = "finalText";
+          b2.textContent = a.weakness || "";
+          sec2.appendChild(t2);
+          sec2.appendChild(b2);
+
+          const secHr = document.createElement("div");
+          secHr.className = "finalSection";
+          const tHr = document.createElement("div");
+          tHr.className = "finalSectionTitle";
+          tHr.textContent = "Archetypes_HR аналитика";
+          const bHr = document.createElement("div");
+          bHr.className = "finalText";
+          const why = hr.why || "";
+          const useEff = hr.useEffectively || "";
+          bHr.textContent = `${why}\n\nКак использовать эффективно: ${useEff}`;
+          secHr.appendChild(tHr);
+          secHr.appendChild(bHr);
+
+          const sec4 = document.createElement("div");
+          sec4.className = "finalSection";
+          const t4 = document.createElement("div");
+          t4.className = "finalSectionTitle";
+          t4.textContent = "Радар (текстом)";
+          const b4 = document.createElement("div");
+          b4.className = "finalText";
+          const traitList = document.createElement("div");
+          traitList.className = "traitList";
+
+          const traitIdx = f.traitIdx || {};
+          const traitPct = f.traitPercent || {};
+          const axesMeta = Array.isArray(f.traitAxes) ? f.traitAxes : [];
+          const essenceByCode = {};
+          for (const ax of axesMeta) {
+            if (ax && ax.code && ax.essence) essenceByCode[String(ax.code).toUpperCase()] = ax.essence;
+          }
+          for (const code of TRAIT_REPORT_ORDER) {
+            let pct;
+            if (traitPct[code] != null && traitPct[code] !== "") {
+              pct = Math.round(Number(traitPct[code]));
+            } else {
+              const idx = traitIdx[code];
+              const n = typeof idx === "number" ? idx : Number(idx);
+              if (!Number.isFinite(n)) continue;
+              pct = Math.round(((n + 1) / 2) * 100);
+            }
+            const row = document.createElement("div");
+            row.className = "traitRow";
+            const nm = document.createElement("div");
+            nm.className = "traitName";
+            nm.textContent = `${code} · ${TRAIT_PUBLIC_NAME[code] || code}`;
+            const ess = essenceByCode[code];
+            if (ess) nm.title = ess;
+            const vl = document.createElement("div");
+            vl.className = "traitVal";
+            vl.textContent = `${pct}%`;
+            row.appendChild(nm);
+            row.appendChild(vl);
+            traitList.appendChild(row);
+          }
+          b4.textContent = "";
+          b4.appendChild(traitList);
+
+          sec4.appendChild(t4);
+          sec4.appendChild(b4);
+
+          grid.appendChild(sec1);
+          grid.appendChild(sec2);
+          grid.appendChild(secHr);
+          grid.appendChild(sec4);
+
+          finalCard.appendChild(grid);
+          logsEl.appendChild(finalCard);
+        }
+
+        // Then render all moves below analytics.
+        items.forEach((it, idx) => {
+          const payload = it && it.payload ? it.payload : {};
+          const resolved = payload.resolved || null;
+          const move = idx + 1;
+
+          const sceneTitle = (resolved && resolved.sceneTitle) ? resolved.sceneTitle : (payload.sceneTitle || "Сцена не определена");
+          const sceneDesc = (resolved && resolved.sceneDescription) ? resolved.sceneDescription : "";
+          const optKey = (resolved && resolved.optionKey) ? resolved.optionKey : (payload.optionKey || "?");
+          const optText = (resolved && resolved.optionTextShort)
+            ? resolved.optionTextShort
+            : "Выбор не распознан (пока нет короткого варианта из Short_Master).";
+
+          const card = document.createElement("div");
+          card.className = "moveCard";
+
+          const meta = document.createElement("div");
+          meta.className = "moveMeta";
+          meta.innerHTML = `<div class="moveNo">${move ? `Ход ${move}` : ""}</div>`;
+          card.appendChild(meta);
+
+          const sceneLine = document.createElement("div");
+          sceneLine.className = "sceneLine";
+          const descPart = sceneDesc ? ` (${sceneDesc})` : "";
+          sceneLine.innerHTML = `<span class="sceneTitle">${sceneTitle}</span><span class="sceneDesc">${descPart}</span>`;
+          card.appendChild(sceneLine);
+
+          const choice = document.createElement("div");
+          choice.className = "choiceBlock";
+          const choiceText = document.createElement("div");
+          choiceText.className = "choiceText";
+          choiceText.textContent = `Выбор игрока ${optKey}. (${optText})`;
+          choice.appendChild(choiceText);
+
+          const commentEl = document.createElement("div");
+          commentEl.className = "commentBlock";
+          const commentText = payload.comment && String(payload.comment).trim()
+            ? String(payload.comment).trim()
+            : "";
+          commentEl.textContent = `Комментарий: ${commentText}`;
+          choice.appendChild(commentEl);
+          card.appendChild(choice);
+
+          logsEl.appendChild(card);
+        });
+      }
+
+      async function refresh() {
+        setStatus("loading…");
+        try {
+          await loadPlayers();
+          setStatus("ok", "ok");
+        } catch (e) {
+          setStatus(String(e), "err");
+        }
+      }
+
+      backBtn.addEventListener("click", () => {
+        location.search = "";
+      });
+
+      if (urlId) {
+        listViewEl.style.display = "none";
+        detailViewEl.style.display = "";
+        listControlsEl.style.display = "none";
+        refreshBtn.style.display = "none";
+
+        loadLogs(urlId).catch((e) => {
+          logsEl.innerHTML = `<div class="err">${String(e)}</div>`;
+        });
+      } else {
+        refreshBtn.addEventListener("click", refresh);
+        refresh();
+        setInterval(refresh, 10_000);
+      }
+    </script>
+  </body>
+</html>
+

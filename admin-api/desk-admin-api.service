@@ -1,0 +1,20 @@
+[Unit]
+Description=Desk Simulator Admin API
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/Desk
+Environment=DESK_ADMIN_HOST=127.0.0.1
+Environment=DESK_ADMIN_PORT=9001
+Environment=DESK_ADMIN_DB=/root/Desk/admin-data.sqlite
+Environment=DESK_ENGINE_FINAL_JSON=/root/Desk/propdesk_engine_final.json
+Environment=PROPDESK_ENGINE_JSON=/root/Desk/propdesk_engine_final.json
+Environment=DESK_SCENES_XLSX=/root/Desk/scenes_engine_v4_simple.xlsx
+ExecStart=/usr/bin/python3 /root/Desk/admin-api/server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

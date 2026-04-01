@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Local data (never commit)
+*.sqlite
+*.sqlite3
+admin-data.sqlite
+
+# TLS / ACME (never commit; use system /etc/letsencrypt)
+letsencrypt-desk/
+
+# Logs and OS
+*.log
+.DS_Store
